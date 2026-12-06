@@ -1,0 +1,122 @@
+*{box-sizing:border-box}body{margin:0;background:#080b0c;color:#dad7cb;font-family:system-ui,sans-serif}main{width:min(100%,460px);height:100vh;height:100svh;position:relative;margin:auto;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 47% 46%,#1b2021,#101416 43%,#080b0c 78%)}.object{width:84%;aspect-ratio:1104/678;position:relative;perspective:900px}.letter,.photo,.inside{position:absolute;inset:0}.photo{background-image:url('envelope.webp');background-size:149.82% 302.06%;background-position:48.9% 58.04%;background-repeat:no-repeat}.letter{filter:drop-shadow(0 12px 12px #0009)}.inside{background:linear-gradient(135deg,#272628,#100f10 67%);border-radius:3px}.pocket{clip-path:polygon(0 11%,50% 65%,100% 11%,100% 100%,0 100%)}.lid{transform-origin:top;clip-path:polygon(0 0,100% 0,100% 21%,62% 61%,62% 78%,38% 78%,38% 61%,0 21%)}.letter:before{content:'';position:absolute;inset:0;background:inherit}.letter{background:url('envelope.webp') 48.9% 58.04%/149.82% 302.06%}.inside,.pocket,.lid{visibility:hidden}button{cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #ffc74d;outline-offset:5px}#seal{position:absolute;left:39%;top:43%;width:22%;height:34%;border:none;padding:0;background:transparent;border-radius:48%;isolation:isolate}#seal:before{content:'';position:absolute;inset:6%;border-radius:47%;box-shadow:0 0 12px 3px #ffca4299,inset 0 0 9px #fff4a4;animation:glow 2.8s ease-in-out infinite;pointer-events:none} .crest{position:absolute;inset:29% 19% 25%;background:radial-gradient(ellipse,#edb321 35%,#edaf17 82%,#e9a817);border-radius:46%;display:grid;place-items:center}.crest svg{height:94%;fill:none;stroke:#986913;stroke-width:1.7;filter:drop-shadow(0 1px 0 #ffd258)}@keyframes glow{50%{box-shadow:0 0 18px 5px #ffc937ad,inset 0 0 12px #fff5ab;filter:brightness(1.17)}}[data-scene=opening] .letter{background:none;animation:vanish 3s both}[data-scene=opening] .inside,[data-scene=opening] .pocket,[data-scene=opening] .lid{visibility:visible}[data-scene=opening] .lid{animation:lift 3s ease-in-out forwards}[data-scene=opening] #seal{opacity:0;transition:.45s}[data-scene=opening] .inside:after{content:'';position:absolute;inset:5% 16% 40%;background:radial-gradient(ellipse,#fffde3,#ffc74966 36%,transparent 70%);filter:blur(11px);animation:spill 3s both}@keyframes lift{to{transform:rotateX(155deg);filter:brightness(.55)}}@keyframes spill{0%{opacity:0}70%,100%{transform:scale(1.8);opacity:1}}@keyframes vanish{75%{opacity:1}100%{opacity:0}}
+.toro{border:0;padding:0;display:none;position:absolute;left:50%;top:50%;translate:-50% -50%;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 17%,#c4f9df,#87e7cd 28%,#68d3bb 49%,#30978b 77%,#176a68);box-shadow:inset -5px -6px 9px #76bca880,0 25px 28px -20px #000b;animation:float 2.7s ease-in-out infinite}.eyes{position:absolute;inset:31% 19% 33%;display:flex;gap:8%}.eyes i{position:relative;flex:1;border-radius:50%;background:radial-gradient(at 45% 38%,#fff 48%,#edeef1 77%,#d0ded9);box-shadow:0 4px 7px #165a5540;overflow:hidden}.eyes b{position:absolute;left:24%;top:21%;width:52%;height:57%;background:radial-gradient(circle at 62% 26%,#fff 0 10%,transparent 14%),radial-gradient(circle at 32% 67%,#d7e6fcba 0 3%,transparent 6%),radial-gradient(ellipse at 48% 40%,#192032,#090c15 66%,#293342);border-radius:50%;animation:search 1.6s both,gaze 6s 1.6s infinite ease-in-out}@keyframes search{0%,25%{transform:translate(-46%,6%)}48%,72%{transform:translate(46%,-10%)}100%{transform:none}}@keyframes gaze{0%,38%,100%{transform:none}45%,54%{transform:translate(33%,-10%)}70%,81%{transform:translate(-32%,9%)}}@keyframes float{50%{transform:translateY(-7px) rotate(2deg)}}[data-scene=talking] .letter,[data-scene=leaving] .letter{display:none}[data-scene=talking] .toro,[data-scene=leaving] .toro{display:block}[data-scene=leaving] .toro{animation:bow 1.8s forwards}@keyframes bow{40%{transform:translateY(9px) rotate(8deg)}100%{opacity:0;transform:translateY(18px) scale(.92)}}#tools,form,#retry{position:absolute;bottom:max(9%,env(safe-area-inset-bottom));text-align:center}form{bottom:19%;display:flex}#tools button,form button,#retry{height:44px;min-width:44px;border:1px solid #ffffff27;color:#eee;background:#1e2424;border-radius:50%;margin:3px}input{background:#222b2c;color:white;border:1px solid #75847d;border-radius:12px;font-size:16px;width:58vw;max-width:265px}#retry{bottom:27%}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}@media(prefers-reduced-motion:reduce){.toro,#seal:before{animation:none}.eyes b{animation:search 1.6s both}}
+
+/* The photographed rim remains visible; only its old inscription is covered. */
+[data-scene=sealed] .object,[data-scene=opening] .object{width:70%}
+#seal{container-type:inline-size}
+.imprint{position:absolute;left:17%;top:31%;width:66%;height:36%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(116deg,#eeb01a,#ecac16 65%,#e5a41a);mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 126%);font:600 13cqw/.96 Georgia,serif;letter-spacing:.015em;color:#deb021;text-shadow:0 -.45px .35px #8f650d80,0 .55px .4px #ffe9a09c;pointer-events:none;z-index:1}
+.lid{container-type:inline-size}.lid .imprint{left:42.74%;top:53.54%;width:14.52%;height:12.24%;font-size:2.86cqw}
+#seal:before,#seal:after{content:none;animation:none;box-shadow:none}
+[data-scene=opening] .inside:after{inset:-20% -13%;background:radial-gradient(ellipse,#fffde0 7%,#ffdf75 21%,#ffb52788 40%,transparent 67%);z-index:2}
+[data-scene=wandering] .letter{display:none}[data-scene=wandering] .toro{display:block;animation:drift 1.85s both}[data-scene=wandering] .eyes b{animation:wander 4.6s both}@keyframes drift{0%{opacity:0;transform:translate(-9%,-7%) rotate(-8deg)}22%{opacity:1}55%{transform:translate(5%,2%) rotate(5deg)}100%{transform:none}}@keyframes wander{0%,100%{transform:none}12%,21%{transform:translate(-43%,0)}33%,44%{transform:translate(43%,-2%)}56%,65%{transform:translate(3%,40%)}78%,88%{transform:translate(0,-36%)}}
+[data-scene=talking] .eyes b{animation:gaze 6s infinite ease-in-out}.toro{background:radial-gradient(ellipse at 50% 76%,#216c6780,transparent 38%),radial-gradient(circle at 34% 17%,#d3ffe5,#88e6c8 27%,#55c3ab 53%,#247c73 79%,#155958)}
+@media(prefers-reduced-motion:reduce){#seal:after,#seal:before{animation:none}[data-scene=wandering] .toro{animation:none}}
+
+main{container-type:inline-size}
+main[data-scene=sealed]{background:radial-gradient(ellipse at 50% 49%,#111315,#090b0c 68%)}
+#open-caption{position:absolute;left:50%;top:calc(50% + 34cqw);transform:translate(-50%,-50%);width:46cqw;min-height:44px;padding:0;border:0;background:transparent;display:grid;align-items:center}
+.caption-art{display:block;width:100%;aspect-ratio:920/104;background:url("invitation-reference.webp") 50.58% 92.86% / 222.5% 1352.885% no-repeat;mix-blend-mode:lighten}
+#open-caption{mix-blend-mode:lighten}
+main:not([data-scene=sealed]) #open-caption{display:none}
+
+.toro{--shade:#091735;--density:.8;background:radial-gradient(ellipse at 43% 4%,#91acd6 0%,#5379ad 22%,#223d72 56%,#253e68 82%,#47658b);box-shadow:inset -3px -4px 10px #7995b53b,0 25px 28px -20px #000b;isolation:isolate}
+.toro:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 72%,var(--shade) 5%,transparent 61%);opacity:calc(var(--density) - var(--voice-energy,0)*.2);transition:opacity .15s ease-out}
+[data-mood=warm] .toro{--shade:#24234e;--density:.75}
+[data-mood=thoughtful] .toro{--shade:#080e30;--density:.98}
+[data-mood=curious] .toro{--shade:#192851}
+[data-mood=listening] .toro{--shade:#122f44}
+.eyes{transition:transform .45s ease;transform:scaleY(calc(1 + var(--voice-energy,0)*.045))}
+[data-mood=curious] .eyes{transform:translateY(-3%) scaleY(1.06)}
+[data-mood=thoughtful] .eyes{transform:scaleY(.94) rotate(-2deg)}
+.eyes i{animation:blink 5.8s infinite}
+@keyframes blink{0%,88%,93%,100%{scale:1 1}90%{scale:1 .13}}
+@media(prefers-reduced-motion:reduce){.eyes i{animation:none}}
+
+/* Speech accents follow the recorded voice, while listening follows recognition events. */
+#stage[data-mode=speaking] .eyes,#stage[data-mode=speaking] .eyes b,#stage[data-mode=speaking] .eyes i{animation:none;transform:none;scale:1}
+#stage[data-mode=speaking][data-scene=talking] .toro{animation:none}
+.toro:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(145deg,#92b6ed,#5578ac 50%,#405b94);opacity:0;transition:opacity .65s ease}
+.eyes{z-index:2}
+#stage[data-mode=speaking] .toro:after{opacity:calc(.04 + var(--voice-energy,0)*.48)}
+#stage[data-mode=speaking] .toro:before{opacity:var(--density)}
+[data-scene=revealing] .letter{display:none}
+[data-scene=revealing] .toro{display:block;animation:arrive 5s ease-in-out both}
+[data-scene=wandering] .toro{animation:quietDrift 4.6s ease-in-out both}
+@keyframes arrive{0%{opacity:.05;filter:blur(22px);transform:scale(1.12)}40%{opacity:.18;filter:blur(17px)}76%{opacity:.68;filter:blur(6px)}100%{opacity:1;filter:blur(0);transform:none}}
+[data-scene=revealing] .object:before{content:"";position:absolute;inset:-13% -5%;pointer-events:none;background:radial-gradient(ellipse at 31% 58%,#7993c68c,transparent 39%),radial-gradient(ellipse at 65% 40%,#466997ad,transparent 46%),radial-gradient(ellipse at 55% 65%,#98aaca70,transparent 33%);filter:blur(12px);animation:mistGather 5s ease-in-out both}
+@keyframes mistGather{0%{opacity:.33;transform:scale(1.08)}32%{opacity:.62}100%{opacity:0;transform:scale(.68)}}
+@media(prefers-reduced-motion:reduce){[data-scene=revealing] .object:before{display:none}[data-scene=revealing] .toro{animation:quietReveal 5s ease both}@keyframes quietReveal{from{opacity:0}to{opacity:1}}}
+@keyframes quietDrift{0%,100%{transform:none}52%{transform:translateX(2%) rotate(2deg)}}
+#stage[data-mode=listening] .toro{animation:attend 4s ease-in-out infinite;--shade:#173e55}
+#stage[data-mode=listening] .eyes{transform:translateY(-5%) scaleY(1.09)}
+#stage[data-mode=listening] .eyes b{animation:none;transform:translate(2%,2%);transition:transform .35s}
+#stage[data-mode=listening][data-heard=yes] .toro{animation:nod 1.6s ease-in-out infinite;--shade:#304360}
+#stage[data-mode=listening][data-heard=yes] .eyes b{transform:translate(9%,-7%)}
+@keyframes attend{0%,100%{transform:rotate(-5deg) translateY(-2%)}50%{transform:rotate(-2deg) translateY(-4%)}}
+@keyframes nod{0%,100%{transform:rotate(-3deg) translateY(-2%)}40%{transform:rotate(1deg) translateY(1%) scaleY(.975)}}
+@media(prefers-reduced-motion:reduce){#stage[data-mode=listening] .toro,#stage[data-mode=listening][data-heard=yes] .toro{animation:none}#stage[data-mode=speaking] .eyes,#stage[data-mode=speaking] .toro{transform:none;rotate:none}}
+
+/* Speech breath follows the syllable beats of the recorded voice (set from app.js as --breath 0..1). */
+#stage[data-mode=speaking][data-scene=talking] .toro{animation:none;transform:scale(calc(1 + var(--breath,0)*.02),calc(1 + var(--breath,0)*.03));filter:brightness(calc(1 + var(--breath,0)*.26)) saturate(calc(1 + var(--breath,0)*.1))}
+#stage[data-mode=speaking] .eyes b{animation:speechGaze 12s ease-in-out infinite}
+@keyframes speechGaze{0%,15%,52%,100%{transform:translate(0,0)}28%,38%{transform:translate(-18%,-4%)}72%,82%{transform:translate(17%,3%)}}
+#permission{position:absolute;top:70%;width:92%;text-align:center;font-size:14px;z-index:4}
+#permission button{background:#142022;color:#eadfc9;border:1px solid #847457;border-radius:20px;padding:10px;margin:3px;font:inherit}
+@media(prefers-reduced-motion:reduce){#stage[data-mode=speaking][data-scene=talking] .toro{transform:none}#stage[data-mode=speaking] .eyes b{animation:none}}
+
+[data-scene=revealing] .eyes{animation:eyesResolve 5s ease-in-out both}@keyframes eyesResolve{0%,42%{opacity:0}75%{opacity:.45}100%{opacity:1}}
+
+/* One light source spans both scenes so the gold recedes over the incoming mist. */
+#stage::after{content:"";position:absolute;pointer-events:none;z-index:2;left:50%;top:50%;width:125%;aspect-ratio:1.4;transform:translate(-50%,-50%);opacity:0;background:radial-gradient(ellipse at 50% 48%,#fffff4 0%,#fffad7 12%,#ffe59a 22%,#ffc453a8 36%,#f4aa372e 52%,transparent 70%);filter:blur(4px)}
+#stage[data-scene=opening]::after{animation:goldRise 3s ease-in-out both}
+#stage[data-scene=revealing]::after{animation:goldAfterglow 5s linear both}
+@keyframes goldRise{0%{opacity:0}36%{opacity:.14}74%{opacity:.96;filter:blur(5px)}100%{opacity:.55;filter:blur(16px)}}
+@keyframes goldAfterglow{
+ 0%{opacity:.55;filter:blur(16px);transform:translate(-50%,-50%) scale(1)}
+ 15%{opacity:.30;filter:blur(23px)}
+ 42%{opacity:.15;transform:translate(-49%,-54%) scale(1.12,1.04)}
+ 74%{opacity:.065;filter:blur(32px)}
+ 100%{opacity:0;filter:blur(38px);transform:translate(-47%,-58%) scale(1.28,1.12)}
+}
+
+
+
+/* ── Final touch: material, typography and controls. Scenes, timing and Toro's look are untouched. ── */
+:root{--gold:#e7c063;--gold-hi:#f4d88c;--gold-lo:#d4a53f;--ivory:#efe8d8;--hair:#ffffff1c;--ease:cubic-bezier(.2,.8,.2,1)}
+html{background:#080b0c;-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
+button{-webkit-user-select:none;user-select:none;font-family:inherit}
+button:focus-visible{outline:1.5px solid #e7c063d9;outline-offset:4px}
+::selection{background:#e7c06355;color:#fff}
+
+/* Atmosphere: soft vignette and fine film grain, painted beneath every element. */
+main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 118% 88% at 50% 47%,transparent 52%,#00000073 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:100% 100%,180px 180px}
+
+/* Controls: smoked glass with a gold hairline on intent. */
+#tools{display:flex;gap:14px;justify-content:center}
+#tools button,form button,#retry{width:50px;height:50px;min-width:50px;margin:0;padding:0;display:inline-grid;place-items:center;color:var(--ivory);border:1px solid var(--hair);background:radial-gradient(120% 120% at 30% 0%,#ffffff1f,#ffffff05 58%),#111718d9;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 0 #00000059,0 14px 26px -16px #000;-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);transition:transform .3s var(--ease),border-color .3s ease,box-shadow .3s ease,color .3s ease}
+#tools button svg,#retry svg{opacity:.92}
+@media(hover:hover){#tools button:hover,#retry:hover{transform:translateY(-2px);color:#fff;border-color:#e7c06359;box-shadow:inset 0 1px 0 #ffffff26,0 18px 30px -16px #000,0 0 22px -8px #e7c06373}}
+#tools button:active,#retry:active,form button:active,#permission button:active{transform:scale(.94);transition-duration:.12s}
+
+/* Question field: a single pill with a gold send key. */
+form{align-items:center;gap:8px;padding:5px 5px 5px 20px;border-radius:999px;border:1px solid var(--hair);background:#0e1415e0;box-shadow:inset 0 1px 0 #ffffff14,0 18px 34px -20px #000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:border-color .3s ease,box-shadow .3s ease}
+form:focus-within{border-color:#e7c06361;box-shadow:inset 0 1px 0 #ffffff14,0 18px 34px -20px #000,0 0 0 4px #e7c06312}
+input{height:42px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ivory);width:56vw;max-width:250px;font-family:inherit;font-size:16px;font-weight:400;line-height:1.2;letter-spacing:-.01em;caret-color:var(--gold);outline:none}
+form button{width:42px;height:42px;min-width:42px;color:#1c1508;border:0;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));box-shadow:inset 0 1px 0 #fff8,0 8px 18px -10px #e7c063b3}
+@media(hover:hover){form button:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff9,0 10px 22px -10px #e7c063d9}}
+
+/* Navigation prompt: quiet copy, one clear primary action. */
+#permission{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#permission p{flex-basis:100%;margin:0 0 10px;color:var(--ivory);font-size:15px;font-weight:500;line-height:1.55;letter-spacing:-.015em;text-wrap:balance;text-shadow:0 1px 12px #000}
+#permission button{margin:0;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;letter-spacing:-.01em;transition:transform .3s var(--ease),box-shadow .3s ease,border-color .3s ease,background .3s ease}
+#permission #accept{color:#1c1508;border:1px solid #f6dd9a;background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));box-shadow:inset 0 1px 0 #fff8,0 12px 24px -14px #e7c063cc}
+#permission #decline{color:#e7dfcc;border:1px solid #ffffff26;background:#ffffff09;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media(hover:hover){#permission #accept:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff9,0 16px 28px -14px #e7c063e6}#permission #decline:hover{border-color:#e7c06359;background:#ffffff10}}
+
+/* Controls settle in rather than pop. */
+#tools,#permission{transition:opacity .5s ease,translate .5s var(--ease)}
+form{transition:opacity .5s ease,translate .5s var(--ease),border-color .3s ease,box-shadow .3s ease}
+#retry{transition:opacity .5s ease,translate .5s var(--ease),transform .3s var(--ease),border-color .3s ease,box-shadow .3s ease,color .3s ease}
+@starting-style{#tools,form,#permission,#retry{opacity:0;translate:0 10px}}
+@media(prefers-reduced-motion:reduce){#tools,form,#permission,#retry,#tools button,#retry,form button,#permission button{transition:none}}
