@@ -1,9 +1,9 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), statusLine = $('#status'), mic = $('#mic'), type = $('#type'), form = $('form'), go = $('#go');
+const stage = $('#stage'), statusLine = $('#status');
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-let turn = 0, recognition, lastTopic = 0, cancelAudio, listenAllowed = true, started = false;
+let turn = 0, rec = null, accepting = false, spoke = false, listenAt = 0, restartTimer = 0, restarts = 0, lastTopic = 0, cancelAudio, listenAllowed = true, started = false;
 const explained = new Set();
 const answers = [3,4,5,6,7,10,11];
 const topics = [
@@ -23,8 +23,8 @@ function classify(text){
  if(/^(다시|한번 더|한 번 더)( 말해| 설명해| 들려|요|줘|주세요|$)/.test(s)&&lastTopic)return lastTopic;
  return topics.find(([,re])=>re.test(s))?.[0]??8;
 }
-function stopListen(){stage.dataset.mode="idle";delete stage.dataset.heard;if(recognition){const old=recognition;recognition=null;old.onend=old.onerror=old.onresult=null;old.abort();}}
-const retry = $('#retry'), panel = $('#tools'), voice = $('#voice');
+function stopListen(){accepting=false;stage.dataset.mode="idle";delete stage.dataset.heard;}
+const retry = $('#retry'), voice = $('#voice');
 let onTail, audioFrame=0;
 // Speech breath: syllable beats are read from each clip's level track (25 frames per second).
 const beatCache={}, INHALE=.15, EXHALE=.22;
@@ -92,69 +92,66 @@ function play(id){
   start();animate();
  });
 }
-function controls(){mic.hidden=!Recognition;type.hidden=false;go.hidden=false;}
+// One recognizer is started once and kept alive, so the browser asks for the microphone only once.
+// Results are ignored whenever Toro is speaking, so Toro never answers his own voice.
+function ensureRec(){
+ if(rec||!Recognition||!listenAllowed)return;
+ const r=new Recognition();rec=r;r.lang='ko-KR';r.continuous=true;r.interimResults=false;
+ r.onspeechstart=()=>{if(rec===r&&accepting){spoke=true;restarts=0;stage.dataset.heard='yes';}};
+ r.onspeechend=()=>{if(rec===r)delete stage.dataset.heard;};
+ r.onresult=e=>{
+  if(rec!==r||!accepting)return;
+  let t='';for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t=e.results[i][0].transcript.trim();
+  if(!t)return;
+  if(!spoke&&performance.now()-listenAt<2000)return;
+  restarts=0;stopListen();respond(t);
+ };
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listenAllowed=false;if(accepting)statusLine.textContent='마이크를 허용하거나 글로 질문해 주세요';}};
+ r.onend=()=>{
+  if(rec!==r)return;rec=null;
+  if(!listenAllowed||stage.dataset.scene==='leaving')return;
+  clearTimeout(restartTimer);restartTimer=setTimeout(ensureRec,400+Math.min(restarts++,10)*500);
+ };
+ try{r.start()}catch{rec=null;}
+}
 function listen(){
  stage.dataset.mood='listening';
  if(stage.dataset.scene!=='talking')return;
- interrupt();controls();
- if(!Recognition||!listenAllowed){statusLine.textContent='글로 질문하거나 소개 페이지를 열어보세요';return;}
- const r=new Recognition();recognition=r;r.lang='ko-KR';r.continuous=false;r.interimResults=false;
- statusLine.textContent='듣고 있어요…';let retry=true;
- r.onstart=()=>{if(recognition===r)stage.dataset.mode='listening';};
- r.onspeechstart=()=>{if(recognition===r)stage.dataset.heard='yes';};
- r.onspeechend=()=>{if(recognition===r)delete stage.dataset.heard;};
- r.onresult=e=>{const t=e.results[0][0].transcript;stopListen();respond(t);};
- r.onerror=e=>{retry=false;if(e.error==='not-allowed'||e.error==='service-not-allowed')listenAllowed=false;statusLine.textContent='말하기를 다시 누르거나 글로 질문해 주세요';};
- r.onend=()=>{if(recognition===r){recognition=null;stage.dataset.mode="idle";delete stage.dataset.heard;if(retry)statusLine.textContent='말하려면 말하기를 눌러주세요';}};
- try{r.start()}catch{recognition=null;statusLine.textContent='글로 질문해 주세요';}
+ interrupt();
+ if(!Recognition||!listenAllowed){statusLine.textContent='소개 페이지는 아래 문구를 눌러 열 수 있어요';return;}
+ accepting=true;spoke=false;listenAt=performance.now();stage.dataset.mode='listening';
+ statusLine.textContent='듣고 있어요…';
+ ensureRec();
 }
 function destination(){try{const u=new URL(window.TORO_CONFIG.landingUrl);return /^https?:$/.test(u.protocol)?u.href:null;}catch{return null;}}
 async function leave(id){
- const token=interrupt();form.hidden=true;mic.hidden=type.hidden=go.hidden=true;
- statusLine.textContent='토로가 인사드립니다';panel.hidden=true;
+ const token=interrupt();
+ statusLine.textContent='토로가 인사드립니다';
  const fade=()=>{if(token===turn)stage.dataset.scene='leaving';};
  onTail=fade;const speech=play(id);
  await speech;onTail=null;if(token!==turn)return;
  if(stage.dataset.scene!=='leaving'){fade();await wait(1800);}
  const url=destination();if(url){location.assign(url);return;}
- stage.dataset.scene='talking';controls();statusLine.textContent='소개 페이지 주소를 준비 중입니다. 계속 질문하실 수 있어요.';
+ stage.dataset.scene='talking';statusLine.textContent='소개 페이지 주소를 준비 중입니다. 계속 질문하실 수 있어요.';
 }
-const promptBox = $('#permission');
-let promptSerial=0;
-function closePrompt(){
- promptSerial++;promptBox.hidden=true;
- window.speechSynthesis?.cancel();
-}
-function askToOpen(){
- interrupt();panel.hidden=true;form.hidden=true;promptBox.hidden=false;
- const serial=++promptSerial;
- const question=promptBox.querySelector('p').textContent;
- const resume=()=>{if(serial===promptSerial&&!promptBox.hidden)listen();};
- if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){resume();return;}
- const utterance=new SpeechSynthesisUtterance(question);
- utterance.lang='ko-KR';utterance.rate=.94;
- utterance.onend=utterance.onerror=resume;
- window.speechSynthesis.speak(utterance);
-}
-function confirmOpen(){
- if(promptBox.hidden)return;
- closePrompt();leave(9);
-}
+// Toro still waits for a spoken yes or no after offering the introduction page; nothing is shown on screen.
+let prompting=false;
+function closePrompt(){prompting=false;}
+function askToOpen(){interrupt();prompting=true;listen();}
+function confirmOpen(){if(!prompting)return;closePrompt();leave(9);}
 function declineOpen(){closePrompt();listen();}
-$('#accept').onclick=confirmOpen;
-$('#decline').onclick=declineOpen;
 function affirmative(text){
  const value=text.toLowerCase().replace(/[\s.,!?。]+/g,'');
  return /^(?:(?:네|예|응|예스|yes|네네|그래요|그래|좋아요|좋습니다|오케이|okay|ok)(?:열어주세요|열어줘|부탁해요|보여주세요|연결해주세요|이동해주세요|가주세요)?|열어주세요|열어줘|연결해주세요|이동해주세요|보여주세요)$/.test(value);
 }
 async function respond(text){
- if(!promptBox.hidden){
+ if(prompting){
   if(affirmative(text)){confirmOpen();return;}
   if(/아니|싫|나중|말고|됐|말아|하지 마|^no$/i.test(text)){declineOpen();return;}
   if(classify(text)===8 || classify(text)===9){askToOpen();return;}
   closePrompt();
  }
- const token=interrupt();form.hidden=true;panel.hidden=true;statusLine.textContent='질문을 듣고 있어요';let id=classify(text);
+ const token=interrupt();statusLine.textContent='질문을 듣고 있어요';let id=classify(text);
  const done=/질문.{0,4}(없|끝)|물어볼.{0,4}없|궁금한.{0,4}없|다 들었/.test(text);
  if(done && id!==9)id=8;
  if(!done && id!==0&&id!==9){
@@ -175,7 +172,7 @@ async function respond(text){
  if(token===turn){if(ok){explained.add(id);listen();}else statusLine.textContent='음성을 재생하지 못했습니다. 다시 질문해 주세요.';}
 }
 $('#seal').onclick=async()=>{
- if(started)return;voice.muted=false;voice.volume=1;started=true;$('#seal').disabled=true;stage.dataset.scene='opening';statusLine.textContent='';
+ if(started)return;voice.muted=false;voice.volume=1;started=true;ensureRec();$('#seal').disabled=true;stage.dataset.scene='opening';statusLine.textContent='';
  const openingSound=play(0);
  await wait(3000);
  stage.dataset.scene='revealing';
@@ -183,13 +180,13 @@ $('#seal').onclick=async()=>{
  stage.dataset.scene='wandering';
  await Promise.all([wait(4600),openingSound]);
  stage.dataset.scene='talking';statusLine.textContent='';
- const token=turn;controls();statusLine.textContent='토로가 인사드립니다';
+ const token=turn;statusLine.textContent='토로가 인사드립니다';
  for(const id of [1,2]){if(token!==turn)return;await play(id);}
  if(token===turn)listen();
 };
-$('.toro').onclick=()=>{if(stage.dataset.scene!=='talking')return;controls();panel.hidden=!panel.hidden;if(panel.hidden)form.hidden=true;};
-mic.onclick=()=>{panel.hidden=true;listenAllowed=true;form.hidden=true;listen();};type.onclick=()=>{interrupt();form.hidden=false;statusLine.textContent='궁금한 점을 적어주세요';$('#q').focus();};
-form.onsubmit=e=>{e.preventDefault();const input=$('#q');const t=input.value.trim();if(t){input.value='';respond(t);}};
-go.onclick=askToOpen;window.addEventListener('pagehide',interrupt);
+window.addEventListener('pagehide',()=>{interrupt();clearTimeout(restartTimer);const r=rec;rec=null;try{r?.abort()}catch{}});
 
 $('#open-caption').onclick=()=>$('#seal').click();
+
+// The line under Toro opens the introduction page directly.
+{const link=$('#landing-link'),url=destination();if(url)link.href=url;else link.hidden=true;}
