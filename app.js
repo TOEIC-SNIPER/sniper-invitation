@@ -189,4 +189,4 @@ window.addEventListener('pagehide',()=>{interrupt();clearTimeout(restartTimer);c
 $('#open-caption').onclick=()=>$('#seal').click();
 
 // The line under Toro opens the introduction page directly.
-{const link=$('#landing-link'),url=destination();if(url)link.href=url;else link.hidden=true;}
+{const link=$('#landing-link'),url=destination();if(url)link.href=url;}
