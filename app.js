@@ -136,7 +136,9 @@ $('#seal').onclick=async()=>{
  statusLine.textContent='토로가 인사드립니다';
  const ok=await play('speech');
  if(!ok)return;
- await wait(500);
+ // A farewell look first, then the vanishing with its sound.
+ stage.dataset.mood='sad';
+ await wait(900);
  await vanish();
 };
 $('#open-caption').onclick=()=>$('#seal').click();

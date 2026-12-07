@@ -108,15 +108,31 @@ main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
 #landing-link:focus-visible{outline:1.5px solid #8fa6d6;outline-offset:2px;border-radius:6px}
 
 /* Toro vanishes with the sound: he draws in light (the swell, to 0.85 s), then collapses into a point of light and is gone. */
-[data-scene=leaving] .toro{display:block;animation:vanish 2.8s forwards}
-@keyframes vanish{
+[data-scene=leaving] .toro{display:block;animation:toroVanish 2.8s forwards}
+@keyframes toroVanish{
  0%{opacity:1;transform:none;filter:brightness(1)}
  30%{opacity:1;transform:scale(1.07,1.09);filter:brightness(1.5) saturate(1.25);animation-timing-function:cubic-bezier(.55,0,.8,.3)}
  62%{opacity:1;transform:scale(.34);filter:brightness(2.6) saturate(.8) blur(2px)}
  84%{opacity:.9;transform:scale(.07);filter:brightness(4) saturate(.4) blur(4px)}
  100%{opacity:0;transform:scale(.01);filter:brightness(5) blur(8px)}}
-[data-scene=leaving] .eyes{animation:eyesClose .45s .45s ease-in forwards}
-@keyframes eyesClose{to{transform:scaleY(.08);opacity:.6}}
+/* Farewell look: puppy eyes. The outer corners droop, the pupils grow and look up, and the eyes turn glossy and wet.
+   Keyed on the mood, not the scene, so nothing restarts when the vanishing begins. */
+#stage[data-mood=sad] .eyes{transition:none;animation:puppyEyes .8s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes puppyEyes{from{transform:none}to{transform:translateY(3%) scale(1.07)}}
+#stage[data-mood=sad] .eyes i{animation:none;clip-path:polygon(0 0,35% 0,70% 0,100% 0,100% 100%,0 100%);animation:lidLeft .8s cubic-bezier(.3,.7,.3,1) forwards}
+#stage[data-mood=sad] .eyes i:last-child{animation-name:lidRight}
+@keyframes lidLeft{to{clip-path:polygon(0 38%,35% 21%,70% 11%,100% 7%,100% 100%,0 100%)}}
+@keyframes lidRight{to{clip-path:polygon(0 7%,30% 11%,65% 21%,100% 38%,100% 100%,0 100%)}}
+#stage[data-mood=sad] .eyes b{animation:puppyPupil .8s cubic-bezier(.3,.7,.3,1) forwards,quiver 1.1s .8s ease-in-out infinite;
+ background:radial-gradient(circle at 63% 28%,#fff 0 13%,transparent 17%),radial-gradient(circle at 34% 66%,#fff 0 6%,transparent 9%),radial-gradient(circle at 70% 70%,#e3eeff99 0 4%,transparent 7%),radial-gradient(ellipse at 48% 42%,#1d2742,#0a0e19 64%,#2c3a55)}
+@keyframes puppyPupil{to{transform:translate(0,9%) scale(1.34)}}
+@keyframes quiver{0%,100%{translate:0 0}25%{translate:.6% -.4%}50%{translate:-.5% .3%}75%{translate:.4% .5%}}
+/* Wet shine along the lower rim. */
+.eyes i::after{content:"";position:absolute;left:12%;right:12%;bottom:4%;height:22%;border-radius:50%;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 100%,#cfe2ffd9 0 30%,#e9f2ff66 55%,transparent 72%);filter:blur(.6px)}
+#stage[data-mood=sad] .eyes i::after{animation:tearShine 1.4s .45s ease-in-out infinite alternate}
+@keyframes tearShine{from{opacity:.55}to{opacity:.95}}
+@media(prefers-reduced-motion:reduce){#stage[data-mood=sad] .eyes,#stage[data-mood=sad] .eyes i,#stage[data-mood=sad] .eyes b,#stage[data-mood=sad] .eyes i::after{animation-duration:.01s;animation-iteration-count:1}}
 #stage[data-scene=leaving]::after{width:110%;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e9f2ff 10%,#b9d0ff7a 26%,#7f9fe62e 44%,transparent 66%);animation:vanishLight 2.9s forwards}
 @keyframes vanishLight{
  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
