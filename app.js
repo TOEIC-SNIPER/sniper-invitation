@@ -2,7 +2,7 @@
 // Toro's invitation: the envelope opens, Toro appears, gives one speech, vanishes,
 // and the line to the introduction page writes itself in. No microphone is ever requested.
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), statusLine = $('#status'), retry = $('#retry'), voice = $('#voice'), link = $('#landing-link');
+const stage = $('#stage'), statusLine = $('#status'), retry = $('#retry'), voice = $('#voice'), link = $('#landing-link'), storyLine = $('#story-line');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 let started = false, cancelAudio = null, audioFrame = 0;
 
@@ -36,7 +36,7 @@ function breathAt(beats,t){
 }
 
 // The speech and the vanishing sound are fetched while the envelope opens, so they start without a gap.
-const sources = {'00':'audio/00.mp3', speech:'audio/speech.mp3', vanish:'audio/vanish.mp3'};
+const sources = {'00':'audio/00.mp3', speech:'audio/speech.mp3', vanish:'audio/vanish.mp3', narration:'audio/narration.mp3'};
 const fallbacks = {'00':'sound/00.wav'};
 const ready = {};
 function prefetch(key){
@@ -50,7 +50,7 @@ function sourceFor(key){
 
 // One audio element plays everything, because a phone unlocks sound for the element tapped at the start.
 function play(key,{onStart}={}){
- stage.dataset.mode=key==='speech'?'speaking':key==='00'?'opening':'effect';
+ stage.dataset.mode=key==='speech'?'speaking':key==='00'?'opening':key==='narration'?'narrating':'effect';
  return new Promise(async resolve=>{
   let active=true, fallback=false, tone=0, previous=performance.now(), began=false;
   const beats=key==='speech'?beatsFor(key):[];
@@ -93,18 +93,19 @@ function play(key,{onStart}={}){
 
 function destination(){try{const u=new URL(window.TORO_CONFIG.landingUrl);return /^https?:$/.test(u.protocol)?u.href:null;}catch{return null;}}
 
-// The line is split into letters that settle in one after another.
-function writeLine(){
- const text=link.textContent.trim();
- link.setAttribute('aria-label',text);
- link.textContent='';
+// Each line is split into letters that settle in one after another.
+function writeLine(el){
+ const text=el.textContent.trim();
+ el.setAttribute('aria-label',text);
+ el.textContent='';
  [...text].forEach((ch,i)=>{
   const span=document.createElement('span');
   span.className='ch';span.setAttribute('aria-hidden','true');
   span.style.setProperty('--i',i);span.textContent=ch;
-  link.appendChild(span);
+  el.appendChild(span);
  });
 }
+function showLine(el){el.removeAttribute('aria-hidden');el.tabIndex=0;}
 
 async function vanish(){
  statusLine.textContent='';
@@ -115,8 +116,8 @@ async function vanish(){
  await wait(700);show();
  await wait(2900);
  stage.dataset.scene='gone';
- link.removeAttribute('aria-hidden');link.tabIndex=0;
- statusLine.textContent='소개 페이지로 이동하려면 아래 문구를 눌러주세요';
+ showLine(storyLine);
+ statusLine.textContent='앱에 담긴 이야기를 들으려면 아래 문구를 눌러주세요';
  await sound;
 }
 
@@ -141,7 +142,23 @@ $('#seal').onclick=async()=>{
  await wait(900);
  await vanish();
 };
+// The story: the first line gives way, and after a quiet pause Stephanie's narration streams in.
+// About three minutes in, the line to the landing page writes itself in and stays.
+const LANDING_AT = 180;
+storyLine.onclick=async()=>{
+ if(storyLine.classList.contains('leave'))return;
+ storyLine.classList.add('leave');storyLine.setAttribute('aria-hidden','true');storyLine.tabIndex=-1;
+ voice.preload='auto';voice.src=sources.narration;voice.load();
+ stage.dataset.scene='story';statusLine.textContent='';
+ const reveal=()=>{if(link.classList.contains('show'))return;link.classList.add('show');showLine(link);statusLine.textContent='랜딩 페이지로 이동하려면 아래 문구를 눌러주세요';};
+ const watch=()=>{if(voice.currentTime>=LANDING_AT){voice.removeEventListener('timeupdate',watch);reveal();}};
+ voice.addEventListener('timeupdate',watch);
+ await wait(1500);
+ await play('narration');
+ voice.removeEventListener('timeupdate',watch);
+ reveal();
+};
 $('#open-caption').onclick=()=>$('#seal').click();
 window.addEventListener('pagehide',()=>{if(cancelAudio)cancelAudio();});
 
-{const url=destination();if(url)link.href=url;writeLine();}
+{const url=destination();if(url)link.href=url;writeLine(storyLine);writeLine(link);}
