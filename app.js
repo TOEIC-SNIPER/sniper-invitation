@@ -121,8 +121,10 @@ async function vanish(){
  await sound;
 }
 
+// The envelope cannot be opened until it has arrived (about 2.3 s after the page appears).
+const ARRIVED_AT = 2300;
 $('#seal').onclick=async()=>{
- if(started)return;
+ if(started||performance.now()<ARRIVED_AT)return;
  started=true;voice.muted=false;voice.volume=1;$('#seal').disabled=true;
  stage.dataset.scene='opening';statusLine.textContent='';
  prefetch('speech');prefetch('vanish');

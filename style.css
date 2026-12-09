@@ -160,3 +160,29 @@ main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
  background:radial-gradient(ellipse 38% 30% at 34% 42%,#2a4a8a2e,transparent 70%),radial-gradient(ellipse 34% 28% at 66% 58%,#1f6a7a1f,transparent 70%),radial-gradient(ellipse 46% 36% at 50% 50%,#3b5c9a14,transparent 72%)}
 #stage[data-scene=story] .aurora{opacity:1;animation:auroraDrift 46s ease-in-out infinite alternate}
 @keyframes auroraDrift{0%{transform:translate(-3%,2%) rotate(0deg) scale(1)}50%{transform:translate(3%,-2%) rotate(8deg) scale(1.06)}100%{transform:translate(-2%,-3%) rotate(-6deg) scale(1.02)}}
+
+/* Arrival: after a moment of darkness the envelope comes in from far above, turning half a turn as it falls,
+   settles onto the table with its shadow, and the seal catches the light once. Only on the first screen. */
+main[data-scene=sealed] .object{transform-origin:50% 50%;animation:envelopeArrive 1.8s .5s cubic-bezier(.2,.65,.25,1) both}
+@keyframes envelopeArrive{
+ 0%{opacity:0;transform:perspective(1100px) translate3d(0,-85%,-1400px) rotateX(48deg) rotateY(-180deg) rotateZ(-10deg);filter:blur(3px)}
+ 18%{opacity:1}
+ 70%{transform:perspective(1100px) translate3d(0,4%,0) rotateX(6deg) rotateY(-6deg) rotateZ(1.5deg);filter:blur(0)}
+ 86%{transform:perspective(1100px) translate3d(0,-1.2%,0) rotateX(-2deg) rotateY(1deg) rotateZ(-.4deg)}
+ 100%{opacity:1;transform:none;filter:none}}
+main[data-scene=sealed] .letter{animation:shadowSettle 1.8s .5s ease-out both}
+@keyframes shadowSettle{0%{filter:drop-shadow(0 60px 40px #0000)}70%{filter:drop-shadow(0 10px 9px #000c)}100%{filter:drop-shadow(0 12px 12px #0009)}}
+main[data-scene=sealed] #seal::after{content:"";position:absolute;inset:6%;border-radius:47%;pointer-events:none;mix-blend-mode:screen;opacity:0;-webkit-mask:radial-gradient(closest-side,#000 55%,transparent 100%);mask:radial-gradient(closest-side,#000 55%,transparent 100%);
+ background:linear-gradient(115deg,transparent 30%,#fff6d8 47%,#ffffff 50%,#fff6d8 53%,transparent 70%) no-repeat;background-size:260% 100%;background-position:120% 0;
+ animation:sealGlint .9s 2.05s ease-in-out both}
+@keyframes sealGlint{0%{opacity:0;background-position:120% 0}25%{opacity:.85}100%{opacity:0;background-position:-20% 0}}
+main[data-scene=sealed] #open-caption{animation:captionIn .9s 2.25s ease both}
+@keyframes captionIn{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ main[data-scene=sealed] .object{animation:captionIn .8s .3s ease both}
+ main[data-scene=sealed] .letter,main[data-scene=sealed] #seal::after{animation:none}
+ main[data-scene=sealed] #open-caption{animation:captionIn .6s 1s ease both}}
+
+/* First-screen caption as live text: same lettering, grey and size as the other lines (it replaces the old picture of the words). */
+#open-caption{width:auto;justify-items:center}
+.caption-text{display:block;white-space:nowrap;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:300;font-size:var(--caption-size,3.7cqw);line-height:1;color:#b0afb2}
