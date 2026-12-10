@@ -153,13 +153,29 @@ main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
  [data-scene=leaving] .motes,#stage[data-scene=leaving]::after{animation:none;opacity:0}
  #stage[data-scene=gone] #story-line .ch,#landing-link.show .ch{animation:quietIn .9s ease forwards;animation-delay:.3s}@keyframes quietIn{to{opacity:1}}
  #retry,.line{transition:none}
- .aurora{animation:none!important}}
+ .aurora,.aurora::before,.aurora::after{animation:none!important}}
 
-/* While the story plays: the same dark ground, with a slow, quiet drift of Toro's blue so the screen never feels empty. */
-.aurora{position:absolute;inset:-30%;z-index:0;pointer-events:none;opacity:0;transition:opacity 4s ease;
- background:radial-gradient(ellipse 38% 30% at 34% 42%,#2a4a8a2e,transparent 70%),radial-gradient(ellipse 34% 28% at 66% 58%,#1f6a7a1f,transparent 70%),radial-gradient(ellipse 46% 36% at 50% 50%,#3b5c9a14,transparent 72%)}
-#stage[data-scene=story] .aurora{opacity:1;animation:auroraDrift 46s ease-in-out infinite alternate}
-@keyframes auroraDrift{0%{transform:translate(-3%,2%) rotate(0deg) scale(1)}50%{transform:translate(3%,-2%) rotate(8deg) scale(1.06)}100%{transform:translate(-2%,-3%) rotate(-6deg) scale(1.02)}}
+/* While the story plays: the same dark ground, with three soft lights of Toro's blue drifting on their own slow paths,
+   and a light in the middle that breathes with Stephanie's voice (--glow, set from app.js). */
+.aurora,.voice-glow{position:absolute;z-index:0;pointer-events:none;opacity:0;transition:opacity 3s ease}
+.aurora{inset:-35%}
+.aurora,.aurora::before,.aurora::after{will-change:transform}
+.aurora::before,.aurora::after{content:"";position:absolute;inset:0}
+.aurora{background:radial-gradient(ellipse 30% 24% at 36% 40%,#3557a866,transparent 70%)}
+.aurora::before{background:radial-gradient(ellipse 28% 22% at 64% 60%,#1f7a8a52,transparent 70%)}
+.aurora::after{background:radial-gradient(ellipse 34% 26% at 50% 52%,#4a4f9a40,transparent 72%)}
+#stage[data-scene=story] .aurora{opacity:1;animation:auroraA 22s ease-in-out infinite alternate}
+#stage[data-scene=story] .aurora::before{animation:auroraB 27s ease-in-out infinite alternate}
+#stage[data-scene=story] .aurora::after{animation:auroraC 31s ease-in-out infinite alternate}
+@keyframes auroraA{0%{transform:translate(-9%,6%) rotate(0deg) scale(1)}50%{transform:translate(8%,-5%) rotate(14deg) scale(1.12)}100%{transform:translate(-4%,-8%) rotate(-10deg) scale(.95)}}
+@keyframes auroraB{0%{transform:translate(8%,-6%) rotate(0deg) scale(1.05)}50%{transform:translate(-10%,7%) rotate(-16deg) scale(.92)}100%{transform:translate(5%,9%) rotate(12deg) scale(1.1)}}
+@keyframes auroraC{0%{transform:translate(0,9%) scale(.9)}50%{transform:translate(-7%,-6%) scale(1.15)}100%{transform:translate(9%,-2%) scale(1)}}
+.voice-glow{left:50%;top:46%;width:92%;aspect-ratio:1;translate:-50% -50%;will-change:transform,opacity;
+ background:radial-gradient(circle,#8fb0ff52 0%,#5577c838 26%,#33509a1c 46%,transparent 68%);
+ transform:scale(calc(.82 + var(--glow,0)*.3))}
+#stage[data-scene=story] .voice-glow{opacity:calc(.22 + var(--glow,0)*.78)}
+#stage[data-scene=story]:not([data-mode=narrating]) .voice-glow{transition:opacity 2.5s ease,transform 2.5s ease}
+#stage[data-scene=story][data-mode=narrating] .voice-glow{transition:none}
 
 /* Arrival: after a moment of darkness the envelope comes in from far above, turning half a turn as it falls,
    settles onto the table with its shadow, and the seal catches the light once. Only on the first screen. */

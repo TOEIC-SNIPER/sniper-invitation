@@ -62,6 +62,12 @@ function play(key,{onStart}={}){
     tone+=(level/100-tone)*(1-Math.exp(-(now-previous)/450));previous=now;
     stage.style.setProperty('--voice-energy',String(tone));
     stage.style.setProperty('--breath',voice.paused?'0':breathAt(beats,voice.currentTime).toFixed(3));
+   }else if(key==='narration'){
+    // The light breathes with Stephanie's voice: it rises quickly as she speaks and settles slowly in her pauses.
+    const level=voice.paused?0:(window.TORO_NARRATION?.[Math.floor(voice.currentTime*10)]||0)/100;
+    const now=performance.now(), dt=now-previous;previous=now;
+    tone+=(level-tone)*(1-Math.exp(-dt/(level>tone?140:700)));
+    stage.style.setProperty('--glow',tone.toFixed(3));
    }
    audioFrame=requestAnimationFrame(animate);
   }
@@ -69,7 +75,7 @@ function play(key,{onStart}={}){
    if(!active)return;
    active=false;stage.dataset.mode='idle';cancelAnimationFrame(audioFrame);voice.onended=voice.onerror=voice.onplaying=null;
    retry.hidden=true;retry.onclick=null;cancelAudio=null;voice.pause();
-   stage.style.setProperty('--voice-energy','0');stage.style.setProperty('--breath','0');resolve(ok);
+   stage.style.setProperty('--voice-energy','0');stage.style.setProperty('--breath','0');stage.style.setProperty('--glow','0');resolve(ok);
   }
   function start(){
    retry.hidden=true;
@@ -151,6 +157,7 @@ storyLine.onclick=async()=>{
  if(storyLine.classList.contains('leave'))return;
  storyLine.classList.add('leave');storyLine.setAttribute('aria-hidden','true');storyLine.tabIndex=-1;
  voice.preload='auto';voice.src=sources.narration;voice.load();
+ if(!window.TORO_NARRATION)fetch('narration-levels.json?v=43').then(r=>r.json()).then(a=>{window.TORO_NARRATION=a;}).catch(()=>{});
  stage.dataset.scene='story';statusLine.textContent='';
  const reveal=()=>{if(link.classList.contains('show'))return;link.classList.add('show');showLine(link);statusLine.textContent='랜딩 페이지로 이동하려면 아래 문구를 눌러주세요';};
  const watch=()=>{if(voice.currentTime>=LANDING_AT){voice.removeEventListener('timeupdate',watch);reveal();}};
