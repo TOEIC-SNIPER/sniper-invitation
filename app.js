@@ -2,7 +2,7 @@
 // Toro's invitation: the envelope opens, Toro appears, gives one speech, vanishes,
 // and the line to the introduction page writes itself in. No microphone is ever requested.
 const $ = s => document.querySelector(s);
-const stage = $('#stage'), statusLine = $('#status'), retry = $('#retry'), voice = $('#voice'), link = $('#landing-link'), storyLine = $('#story-line');
+const stage = $('#stage'), statusLine = $('#status'), retry = $('#retry'), voice = $('#voice'), link = $('#landing-link'), storyLine = $('#story-line'), directLine = $('#direct-line');
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 let started = false, cancelAudio = null, audioFrame = 0;
 
@@ -122,7 +122,7 @@ async function vanish(){
  await wait(700);show();
  await wait(2900);
  stage.dataset.scene='gone';
- showLine(storyLine);
+ showLine(directLine);showLine(storyLine);
  statusLine.textContent='앱에 담긴 이야기를 들으려면 아래 문구를 눌러주세요';
  await sound;
 }
@@ -156,6 +156,7 @@ const LANDING_AT = 180;
 storyLine.onclick=async()=>{
  if(storyLine.classList.contains('leave'))return;
  storyLine.classList.add('leave');storyLine.setAttribute('aria-hidden','true');storyLine.tabIndex=-1;
+ directLine.classList.add('leave');directLine.setAttribute('aria-hidden','true');directLine.tabIndex=-1;
  voice.preload='auto';voice.src=sources.narration;voice.load();
  if(!window.TORO_NARRATION)fetch('narration-levels.json?v=43').then(r=>r.json()).then(a=>{window.TORO_NARRATION=a;}).catch(()=>{});
  stage.dataset.scene='story';statusLine.textContent='';
@@ -170,4 +171,4 @@ storyLine.onclick=async()=>{
 $('#open-caption').onclick=()=>$('#seal').click();
 window.addEventListener('pagehide',()=>{if(cancelAudio)cancelAudio();});
 
-{const url=destination();if(url)link.href=url;writeLine(storyLine);writeLine(link);}
+{const url=destination();if(url){link.href=url;directLine.href=url;}writeLine(directLine);writeLine(storyLine);writeLine(link);}
