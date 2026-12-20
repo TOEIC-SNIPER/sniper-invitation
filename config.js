@@ -1,1 +1,1 @@
-window.TORO_CONFIG = { landingUrl: 'https://toeic-sniper-landing.vercel.app' };
+window.TORO_CONFIG = { landingUrl: 'https://tosniper.app' };

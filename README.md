@@ -8,6 +8,6 @@
 
 토로가 말하는 동안의 숨쉬기는 levels.js의 스피치 음량 데이터(초당 25프레임)에서 음절 박자를 읽어 맞춥니다. 스피치 파일을 바꾸면 levels.js도 새 음원 기준으로 다시 만들어야 합니다.
 
-소개 페이지 주소는 config.js의 landingUrl에서 바꿉니다. 현재 주소는 https://toeic-sniper-landing.vercel.app 입니다.
+소개 페이지 주소는 config.js의 landingUrl에서 바꿉니다. 현재 주소는 https://tosniper.app 입니다.
 
 기기가 소리 자동재생을 막으면 스피커 버튼이 나타나며, 누르면 이어서 재생됩니다. 출력 음량은 기기의 미디어 음량으로 조절합니다.
